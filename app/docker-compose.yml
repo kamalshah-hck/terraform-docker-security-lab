@@ -1,0 +1,73 @@
+# Secure Terraform + Docker Deployment Lab — hardened Compose
+# Least-privilege runtime: read-only root FS, all capabilities dropped,
+# no-new-privileges, localhost-only publishing, resource limits,
+# secrets via env file (never baked into the image), segmented networks.
+#
+# Validate (no daemon needed):  docker compose config
+# Run:                           docker compose up --build -d
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: secure-lab-app:1.0.0
+    container_name: secure-lab-app
+    restart: unless-stopped
+
+    # Secrets come from .env at runtime only (see .env.example)
+    env_file:
+      - .env
+    environment:
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "8080"
+
+    # Publish on loopback only — not reachable from the LAN/internet
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    # --- Least-privilege runtime hardening ---
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # seccomp: Docker's default profile applies automatically.
+    # To pin explicitly on Saturday: security_opt: ["seccomp=./seccomp-profile.json"]
+
+    # --- Resource limits (DoS / runaway protection) ---
+    mem_limit: 128m
+    cpus: 0.50
+    pids_limit: 64
+
+    # --- Logging (bounded, rotated) ---
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2).status==200 else 1)"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+
+    networks:
+      - frontend
+      - backend
+
+# Network segmentation:
+#   frontend — carries the published (loopback) port
+#   backend  — internal only (no outbound internet route); reserved for a
+#              future DB/cache service so it is never internet-reachable.
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true

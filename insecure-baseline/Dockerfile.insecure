@@ -1,0 +1,17 @@
+# ⚠️ SEEDED INSECURE BASELINE — DO NOT DEPLOY. Local comparison evidence only.
+# Seeded flaws: unpinned :latest base, runs as root, secret baked into image,
+# build tools in final image, copies entire context (incl. .env), no healthcheck.
+
+FROM python:latest
+
+RUN apt-get update && apt-get install -y curl gcc
+
+WORKDIR /app
+COPY . .
+
+# SEEDED FLAW: fake secret baked into the image layers (visible via docker history/inspect)
+ENV APP_SECRET=SEEDED-FAKE-SECRET-DO-NOT-USE-0001
+
+# No USER directive -> runs as root
+EXPOSE 8080
+CMD ["python3", "app.py"]

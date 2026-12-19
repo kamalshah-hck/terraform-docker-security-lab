@@ -1,0 +1,12 @@
+# Keep secrets and non-app files OUT of the image build context
+.env
+.env.*
+!.env.example
+*.tfstate
+*.tfstate.*
+.terraform/
+evidence/
+__pycache__/
+*.pyc
+.git/
+*.md

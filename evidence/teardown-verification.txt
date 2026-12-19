@@ -1,0 +1,18 @@
+== terraform state list ==
+STATE_LIST_EXIT:0 (empty output above = no resources)
+== IAM role ==
+
+aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetRole operation: The role with name tf-docker-lab-ec2-role cannot be found.
+== IAM profile ==
+
+aws: [ERROR]: An error occurred (NoSuchEntity) when calling the GetInstanceProfile operation: Instance Profile tf-docker-lab-instance-profile cannot be found.
+== SG ==
+SG_EMPTY_ABOVE
+== Log group ==
+LOG_EMPTY_ABOVE
+== Instance ==
+terminated
+== Sentinel trail ==
+True	2026-12-19T09:47:11.182000+00:00
+== Budget guardrail ==
+portfolio-lab-guardrail	5.0	USD

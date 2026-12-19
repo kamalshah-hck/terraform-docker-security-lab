@@ -1,0 +1,15 @@
+# ⚠️ SEEDED INSECURE BASELINE — DO NOT DEPLOY. Local comparison evidence only.
+# Seeded flaws: privileged, secret in plaintext environment, 0.0.0.0 publishing,
+# no limits, writable root FS, no healthcheck.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.insecure
+    image: secure-lab-app:insecure
+    container_name: secure-lab-app-insecure
+    privileged: true
+    environment:
+      APP_SECRET: SEEDED-FAKE-SECRET-DO-NOT-USE-0001
+    ports:
+      - "8080:8080"

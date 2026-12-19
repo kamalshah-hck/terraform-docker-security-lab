@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (git-ignored) and fill in your current public IP.
+# Find it with: curl -s https://checkip.amazonaws.com
+aws_region    = "ap-southeast-2"
+operator_cidr = "203.0.113.10/32" # <-- replace with YOUR /32; 0.0.0.0/0 is rejected
+app_port      = 8080
+instance_type = "t3.micro"
+# vpc_id / subnet_id left empty = use the account default VPC (no VPC creation)
